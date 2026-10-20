@@ -11,7 +11,20 @@ export type ProductSortOrder = z.infer<typeof ProductSortOrderResult>;
 export const ShopifyConnectionResult = z.object({
   apiKey: z.string(),
   domain: z.string(),
-  scopes: z.string().nullable().optional().describe("The scopes approved (comma seperated string)")
+  scopes: z.string().nullable().optional().describe("The scopes approved (comma seperated string)"),
+  tokenMode: z
+    .union([z.literal("NON_EXPIRING_OFFLINE"), z.literal("EXPIRING_OFFLINE")])
+    .optional()
+    .nullable(),
+  accessTokenExpiresAt: z.date().optional().nullable(),
+  refreshToken: z.string().optional().nullable(),
+  refreshTokenExpiresAt: z.date().optional().nullable(),
+  tokenGeneration: z.number().int().nonnegative().optional().nullable(),
+  refreshLeaseId: z.string().optional().nullable(),
+  refreshLeaseExpiresAt: z.date().optional().nullable(),
+  lastRefreshedAt: z.date().optional().nullable(),
+  reauthorizationRequiredAt: z.date().optional().nullable(),
+  reauthorizationReason: z.string().optional().nullable(),
 }).optional().nullable();
 
 export type ShopifyConnection = z.infer<typeof ShopifyConnectionResult>;
