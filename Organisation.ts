@@ -1,3 +1,4 @@
+import { GenerationVersion, GenerationMigration } from "./Generation";
 import { ObjectId } from 'bson';
 import { z } from "zod";
 
@@ -38,6 +39,12 @@ export const ShopifyStatusResult = z.union([
 
 export const OrganisationResult = z.object({
   _id: z.instanceof(ObjectId),
+  generationVersion: GenerationVersion.optional(),
+  generationUpgradeAccess: z.enum(["DEFAULT", "ENABLED", "DISABLED"]).optional(),
+  generationRevision: z.number().int().nonnegative().optional(),
+  generationMigration: GenerationMigration.optional(),
+  generationActivatedAt: z.date().optional(),
+  generationShopId: z.string().optional(),
   country: z.string().optional().nullable().describe("country of origin"),
   contactEmail: z.string().optional().nullable().describe("The email to contact for this org"),
   disabledNotifications: z.boolean().optional().nullable(),
@@ -71,6 +78,10 @@ export type OrganisationResultEntity = z.infer<typeof OrganisationResult>;
 
 export const OrganisationModelSchema = z.object({
   id: z.string(),
+  generationVersion: OrganisationResult.shape.generationVersion,
+  generationRevision: OrganisationResult.shape.generationRevision,
+  generationMigration: OrganisationResult.shape.generationMigration,
+  generationActivatedAt: OrganisationResult.shape.generationActivatedAt,
   country: OrganisationResult.shape.country,
   contactEmail: OrganisationResult.shape.contactEmail,
   disabledNotifications: OrganisationResult.shape.disabledNotifications,
@@ -107,6 +118,10 @@ export const OrganisationModel = {
 
     const obj: OrganisationModel = {
       id: entity._id.toHexString(),
+      generationVersion: entity.generationVersion,
+      generationRevision: entity.generationRevision,
+      generationMigration: entity.generationMigration,
+      generationActivatedAt: entity.generationActivatedAt,
       country: entity.country || null,
       contactEmail: entity.contactEmail || null,
       disabledNotifications: entity.disabledNotifications || false,

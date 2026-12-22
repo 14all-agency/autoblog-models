@@ -1,3 +1,4 @@
+import { GenerationPreferences } from "./Generation";
 import { ObjectId } from 'bson';
 import { z } from "zod";
 import { OrganisationModel, OrganisationModelSchema, OrganisationResult } from "./Organisation";
@@ -42,6 +43,8 @@ export const ImageResult = z.object({
 export type Image = z.infer<typeof ImageResult>;
 
 export const UpcomingPostsResult = z.object({
+  itemId: z.string().optional(),
+  claimedBy: z.string().optional(),
   title: z.string().nullable().optional().describe("Title of post, used to generate the content"),
   image: ImageResult.nullable().optional().describe("The sourced image"),
   products: z.array(ProductResult).nullable().optional().describe("Products we will be including in post"),
@@ -51,6 +54,10 @@ export const UpcomingPostsResult = z.object({
 export type UpcomingPosts = z.infer<typeof UpcomingPostsResult>;
 
 export const CompletedPostsResult = z.object({
+  jobId: z.string().optional(),
+  origin: z.string().optional(),
+  createdAt: z.date().optional(),
+  draft: z.boolean().optional(),
   title: z.string().nullable().optional().describe("Title of post, used to generate the content"),
   id: z.string().nullable().optional().describe("GQL ID for post"),
   image: z.string().nullable().optional().describe("Image URL"),
@@ -149,7 +156,15 @@ export const BlogPayloadResult = z.object({
 
 export type BlogPayloadResultEntity = z.infer<typeof BlogPayloadResult>;
 
+const generationFields = {
+  generation: GenerationPreferences.optional(),
+  settingsRevision: z.number().int().optional(),
+  queueRevision: z.number().int().optional(),
+  nextGenerationAt: z.date().nullable().optional(),
+};
+
 export const BlogResult = z.object({
+  ...generationFields,
   ...BlogInputResult.shape,
   _id: z.instanceof(ObjectId),
   org: z.union([
@@ -165,6 +180,7 @@ export const BlogResult = z.object({
 export type BlogResultEntity = z.infer<typeof BlogResult>;
 
 export const BlogModelSchema = z.object({
+  ...generationFields,
   ...BlogInputResult.shape,
   id: z.string(),
   org: z.union([
