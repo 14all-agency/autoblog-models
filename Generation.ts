@@ -4,12 +4,14 @@ export const GenerationVersion = z.enum(["V1", "V2"]);
 export const GenerationMigration = z.enum(["READY", "MIGRATING", "ROLLING_BACK", "REVIEW"]);
 export const GenerationPreferences = z
   .object({
-    headings: z.number().int().min(3).max(8),
+    headings: z.union([z.number().int().min(3).max(8), z.literal(12), z.literal(18)]),
+    placement: z.enum(["spread", "beforeMain", "afterMain", "beforeAll", "afterAll"]).optional(),
+    outlineInstructions: z.string().trim().max(600).optional(),
     research: z.boolean(),
     domainMode: z.enum(["ANY", "ALLOW", "EXCLUDE"]),
     domains: z.array(z.string().trim().min(1).max(253)).max(100),
     featured: z.boolean(),
-    inline: z.number().int().min(0).max(8),
+    inline: z.number().int().min(0).max(18),
     style: z.string().max(200),
     guidance: z.string().max(600),
     aspect: z.enum(["SQUARE", "LANDSCAPE", "PORTRAIT"]),
